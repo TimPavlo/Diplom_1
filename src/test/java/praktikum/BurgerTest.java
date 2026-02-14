@@ -1,15 +1,18 @@
 package praktikum;
 
+import junitparams.JUnitParamsRunner;
+import junitparams.Parameters;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.MockitoAnnotations;
+
 import static org.junit.Assert.*;
-import static org.mockito.Mockito.*;
-import org.junit.Before;
+import static org.mockito.Mockito.when;
 import static praktikum.TestConstants.*;
 
-@RunWith(MockitoJUnitRunner.class)
+@RunWith(JUnitParamsRunner.class)
 public class BurgerTest {
 
     private Burger burger;
@@ -25,6 +28,7 @@ public class BurgerTest {
 
     @Before
     public void setUp() {
+        MockitoAnnotations.openMocks(this);
         burger = new Burger();
     }
 
@@ -94,18 +98,26 @@ public class BurgerTest {
     }
 
     @Test
-    public void getPriceShouldReturnCorrectPriceWhenBunAndIngredientsAdded() {
-        when(bun.getPrice()).thenReturn(BUN_PRICE);
-        when(firstIngredient.getPrice()).thenReturn(SAUCE_PRICE);
-        when(secondIngredient.getPrice()).thenReturn(FILLING_PRICE);
+    @Parameters(method = "parametersForGetPrice")
+    public void getPriceShouldReturnCorrectPriceForDifferentCombinations(
+            float bunPrice, float saucePrice, float fillingPrice, float expected) {
+        when(bun.getPrice()).thenReturn(bunPrice);
+        when(firstIngredient.getPrice()).thenReturn(saucePrice);
+        when(secondIngredient.getPrice()).thenReturn(fillingPrice);
 
         burger.setBuns(bun);
         burger.addIngredient(firstIngredient);
         burger.addIngredient(secondIngredient);
 
-        float expectedPrice = BUN_PRICE * 2 + SAUCE_PRICE + FILLING_PRICE;
-        assertEquals("Цена должна правильно рассчитываться",
-                expectedPrice, burger.getPrice(), 0.001);
+        assertEquals(expected, burger.getPrice(), 0.001);
+    }
+
+    private Object[] parametersForGetPrice() {
+        return new Object[]{
+                new Object[]{100.0f, 50.0f, 80.0f, 330.0f},
+                new Object[]{100.0f, 0.0f, 0.0f, 200.0f},
+                new Object[]{200.0f, 50.0f, 80.0f, 530.0f}
+        };
     }
 
     @Test
